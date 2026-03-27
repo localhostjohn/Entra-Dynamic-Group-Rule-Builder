@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entra Dynamic Group Rule Builder</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#121821;
+      --panel-2:#18202b;
+      --text:#eef2f7;
+      --muted:#a9b4c2;
+      --accent:#4cc38a;
+      --accent-2:#76e0ab;
+      --border:#283243;
+      --danger:#ff6b6b;
+      --shadow:0 10px 30px rgba(0,0,0,.25);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#091018 0%,#0b0f14 100%);color:var(--text);min-height:100vh}
+    .wrap{width:min(1200px,92vw);margin:40px auto}
+    .hero{margin-bottom:24px}.eyebrow{display:inline-block;color:var(--accent-2);background:rgba(118,224,171,.08);border:1px solid rgba(118,224,171,.18);padding:8px 12px;border-radius:999px;font-size:.9rem;margin-bottom:14px}
+    h1{margin:0 0 10px;font-size:clamp(2rem,4vw,3.4rem);line-height:1.02;letter-spacing:-.03em}
+    .sub{color:var(--muted);max-width:860px;font-size:1.05rem;line-height:1.6;margin:0}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin-top:28px}
+    .card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+    .card h2{margin:0 0 14px;font-size:1.1rem;letter-spacing:-.02em}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    button,select,input,textarea{font:inherit}
+    .segmented{display:inline-flex;background:#0e141d;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+    .segmented button{background:transparent;color:var(--muted);border:0;padding:12px 18px;cursor:pointer;transition:.2s ease}
+    .segmented button.active{background:rgba(76,195,138,.12);color:var(--text)}
+    .action{border:1px solid var(--border);background:#0f1520;color:var(--text);padding:11px 14px;border-radius:12px;cursor:pointer;transition:.2s ease}
+    .action:hover{transform:translateY(-1px)}
+    .action.primary{background:linear-gradient(180deg,var(--accent) 0%,#34aa72 100%);color:#07110b;border-color:transparent;font-weight:700}
+    .action.danger{color:#ffd6d6;border-color:#5d2e36;background:#1b1014}
+    .rows{display:flex;flex-direction:column;gap:12px}
+    .row{border:1px solid var(--border);background:#0f1520;border-radius:16px;padding:14px}
+    .row-grid{display:grid;grid-template-columns:1fr .9fr 1fr auto;gap:10px;align-items:end}
+    label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px}
+    select,input,textarea{width:100%;border:1px solid var(--border);background:#0b1119;color:var(--text);border-radius:12px;padding:12px 12px;outline:none}
+    textarea{min-height:170px;resize:vertical;line-height:1.5}.logic-row{margin-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    .tiny{font-size:.82rem;color:var(--muted)}.output{display:flex;flex-direction:column;gap:14px}.output-box{border:1px solid var(--border);background:#0b1119;border-radius:16px;padding:14px}
+    .output-box code{display:block;white-space:pre-wrap;word-break:break-word;color:#d8fbe9;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.95rem;line-height:1.6}
+    .preview{color:#d9e3ee;line-height:1.7}.muted{color:var(--muted)}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .preset{text-align:left;border:1px solid var(--border);background:#0f1520;color:var(--text);padding:12px;border-radius:14px;cursor:pointer}
+    .preset span{display:block;color:var(--muted);font-size:.82rem;margin-top:4px}.note-list{margin:0;padding-left:18px;color:var(--muted);line-height:1.7}
+    .footer{margin-top:18px;color:var(--muted);font-size:.9rem}.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--border);font-size:.78rem;color:var(--muted);margin-right:8px;margin-bottom:8px}
+    @media (max-width: 980px){.grid{grid-template-columns:1fr}.row-grid{grid-template-columns:1fr}.presets{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Free • Static • GitHub Pages Ready</div>
+      <h1>Entra Dynamic Group Rule Builder</h1>
+      <p class="sub">Build Microsoft Entra dynamic membership rules faster with a clean browser-based builder. Choose user or device rules, add conditions, preview the generated expression, and copy it straight into Entra.</p>
+    </section>
+    <section class="grid">
+      <div class="card">
+        <h2>Build your rule</h2>
+        <div class="controls">
+          <div class="segmented" aria-label="Object Type">
+            <button id="typeUser" class="active" type="button">User</button>
+            <button id="typeDevice" type="button">Device</button>
+          </div>
+          <button class="action primary" id="addConditionBtn" type="button">Add condition</button>
+          <button class="action" id="resetBtn" type="button">Reset</button>
+        </div>
+        <div id="rows" class="rows"></div>
+      </div>
+      <div class="output">
+        <div class="card">
+          <h2>Generated rule</h2>
+          <div class="output-box"><code id="ruleOutput">(user.department -eq "Finance")</code></div>
+          <div class="controls" style="margin-top:14px;">
+            <button class="action primary" id="copyBtn" type="button">Copy rule</button>
+            <button class="action" id="downloadBtn" type="button">Download .txt</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Plain-English preview</h2>
+          <div class="output-box"><div id="englishPreview" class="preview">Include users where department equals Finance.</div></div>
+        </div>
+        <div class="card">
+          <h2>Quick presets</h2>
+          <div class="presets">
+            <button class="preset" type="button" data-preset="finance-users">Finance users<span>User department equals Finance</span></button>
+            <button class="preset" type="button" data-preset="guest-contoso">Contoso guests<span>Guest users from Contoso</span></button>
+            <button class="preset" type="button" data-preset="uk-users">UK users<span>Country equals United Kingdom</span></button>
+            <button class="preset" type="button" data-preset="enabled-users">Enabled users<span>Account enabled is true</span></button>
+            <button class="preset" type="button" data-preset="windows-devices">Windows devices<span>deviceOSType equals Windows</span></button>
+            <button class="preset" type="button" data-preset="corp-laptops">Corporate laptops<span>Display name starts with LAP</span></button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Helpful notes</h2>
+          <div style="margin-bottom:10px;">
+            <span class="badge">Runs locally</span><span class="badge">No sign-in required</span><span class="badge">Single HTML file</span>
+          </div>
+          <ul class="note-list">
+            <li>Use <strong>User</strong> rules for user attributes like department, country, company, job title, and account status.</li>
+            <li>Use <strong>Device</strong> rules for device properties like OS type, OS version, display name, manufacturer, and ownership.</li>
+            <li>This tool helps generate common rule expressions quickly, but you should still review the final syntax before saving in Entra.</li>
+            <li>More advanced scenarios can be added later, such as custom expression mode and validation hints.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <div class="footer">Not affiliated with Microsoft. Built as a free browser-based MVP for GitHub Pages.</div>
+  </div>
+  <template id="rowTemplate">
+    <div class="row">
+      <div class="row-grid">
+        <div><label>Attribute</label><select class="attr"></select></div>
+        <div><label>Operator</label><select class="op"></select></div>
+        <div><label>Value</label><input class="val" type="text" placeholder='e.g. Finance' /></div>
+        <div><button class="action danger removeBtn" type="button">Remove</button></div>
+      </div>
+      <div class="logic-row">
+        <div class="tiny">How this condition connects to the next one</div>
+        <div><label style="margin-bottom:6px;">Join with next row</label><select class="join"><option value="and">AND</option><option value="or">OR</option></select></div>
+      </div>
+    </div>
+  </template>
+  <script>
+    const userAttributes=[{value:"department",label:"department",type:"string"},{value:"jobTitle",label:"jobTitle",type:"string"},{value:"companyName",label:"companyName",type:"string"},{value:"country",label:"country",type:"string"},{value:"city",label:"city",type:"string"},{value:"userType",label:"userType",type:"string"},{value:"accountEnabled",label:"accountEnabled",type:"boolean"}];
+    const deviceAttributes=[{value:"deviceOSType",label:"deviceOSType",type:"string"},{value:"deviceOSVersion",label:"deviceOSVersion",type:"string"},{value:"displayName",label:"displayName",type:"string"},{value:"deviceOwnership",label:"deviceOwnership",type:"string"},{value:"manufacturer",label:"manufacturer",type:"string"},{value:"model",label:"model",type:"string"}];
+    const stringOperators=[{value:"-eq",label:"equals"},{value:"-ne",label:"not equals"},{value:"-contains",label:"contains"},{value:"-notContains",label:"does not contain"},{value:"-startsWith",label:"starts with"}];
+    const booleanOperators=[{value:"-eq",label:"equals"},{value:"-ne",label:"not equals"}];
+    const operatorEnglish={"-eq":"equals","-ne":"does not equal","-contains":"contains","-notContains":"does not contain","-startsWith":"starts with"};
+    let currentType="user";
+    const rowsEl=document.getElementById("rows"); const ruleOutput=document.getElementById("ruleOutput"); const englishPreview=document.getElementById("englishPreview"); const template=document.getElementById("rowTemplate");
+    const typeUserBtn=document.getElementById("typeUser"); const typeDeviceBtn=document.getElementById("typeDevice"); const addConditionBtn=document.getElementById("addConditionBtn"); const resetBtn=document.getElementById("resetBtn"); const copyBtn=document.getElementById("copyBtn"); const downloadBtn=document.getElementById("downloadBtn");
+    function getAttributes(){return currentType==="user"?userAttributes:deviceAttributes}
+    function buildOption(option){const el=document.createElement("option"); el.value=option.value; el.textContent=option.label; return el}
+    function fillAttributeOptions(select,selectedValue){select.innerHTML=""; getAttributes().forEach(attr=>select.appendChild(buildOption({value:attr.value,label:attr.label}))); if(selectedValue) select.value=selectedValue}
+    function fillOperatorOptions(select,attrType,selectedValue){select.innerHTML=""; const ops=attrType==="boolean"?booleanOperators:stringOperators; ops.forEach(op=>select.appendChild(buildOption({value:op.value,label:op.label}))); if(selectedValue) select.value=selectedValue}
+    function getAttributeMeta(attrValue){return getAttributes().find(a=>a.value===attrValue)||getAttributes()[0]}
+    function createRow(data={}){const frag=template.content.cloneNode(true); const row=frag.querySelector(".row"); const attrSelect=frag.querySelector(".attr"); const opSelect=frag.querySelector(".op"); const valInput=frag.querySelector(".val"); const joinSelect=frag.querySelector(".join"); const removeBtn=frag.querySelector(".removeBtn"); fillAttributeOptions(attrSelect,data.attr||getAttributes()[0].value); const attrMeta=getAttributeMeta(attrSelect.value); fillOperatorOptions(opSelect,attrMeta.type,data.op||"-eq"); if(attrMeta.type==="boolean"){valInput.value=typeof data.val!=="undefined"?data.val:"true"; valInput.placeholder="true or false"} else {valInput.value=data.val||""; valInput.placeholder="e.g. Finance"} joinSelect.value=data.join||"and"; attrSelect.addEventListener("change",()=>{const meta=getAttributeMeta(attrSelect.value); fillOperatorOptions(opSelect,meta.type,opSelect.value); if(meta.type==="boolean"){valInput.value=["true","false"].includes(valInput.value.toLowerCase())?valInput.value.toLowerCase():"true"; valInput.placeholder="true or false"} else {if(["true","false"].includes(valInput.value.toLowerCase())) valInput.value=""; valInput.placeholder="e.g. Finance"} updateOutput()}); [opSelect,valInput,joinSelect].forEach(el=>el.addEventListener("input",updateOutput)); attrSelect.addEventListener("input",updateOutput); removeBtn.addEventListener("click",()=>{row.remove(); if(!rowsEl.children.length) addDefaultRow(); updateOutput()}); rowsEl.appendChild(frag); updateOutput()}
+    function addDefaultRow(){createRow({attr:currentType==="user"?"department":"deviceOSType",op:"-eq",val:currentType==="user"?"Finance":"Windows",join:"and"})}
+    function setType(type){currentType=type; typeUserBtn.classList.toggle("active",type==="user"); typeDeviceBtn.classList.toggle("active",type==="device"); rowsEl.innerHTML=""; addDefaultRow(); updateOutput()}
+    function escapeQuotes(str){return String(str).replace(/\\/g,"\\\\").replace(/"/g,'\\"')}
+    function getRowsData(){return [...rowsEl.querySelectorAll(".row")].map(row=>({attr:row.querySelector(".attr").value,op:row.querySelector(".op").value,val:row.querySelector(".val").value.trim(),join:row.querySelector(".join").value}))}
+    function formatCondition(item){const prefix=currentType; const attrMeta=getAttributeMeta(item.attr); if(attrMeta.type==="boolean"){const boolVal=String(item.val).toLowerCase()==="false"?"false":"true"; return `(${prefix}.${item.attr} ${item.op} ${boolVal})`} return `(${prefix}.${item.attr} ${item.op} "${escapeQuotes(item.val||"")}")`}
+    function formatEnglishCondition(item){const attrMeta=getAttributeMeta(item.attr); const readableAttr=item.attr; const readableOp=operatorEnglish[item.op]||item.op; if(attrMeta.type==="boolean"){const boolVal=String(item.val).toLowerCase()==="false"?"false":"true"; return `${readableAttr} ${readableOp} ${boolVal}`} return `${readableAttr} ${readableOp} ${item.val||'""'}`}
+    function updateOutput(){const data=getRowsData(); const rule=data.map((item,index)=>{const chunk=formatCondition(item); if(index<data.length-1){return `${chunk} ${item.join}`} return chunk}).join(" "); const intro=currentType==="user"?"Include users where ":"Include devices where "; const english=data.map((item,index)=>{const chunk=formatEnglishCondition(item); if(index<data.length-1) return `${chunk} ${item.join}`; return chunk}).join(" "); ruleOutput.textContent=rule||(currentType==="user"?'(user.department -eq "Finance")':'(device.deviceOSType -eq "Windows")'); englishPreview.textContent=intro+english+"."}
+    function applyPreset(key){const presets={"finance-users":{type:"user",rows:[{attr:"department",op:"-eq",val:"Finance",join:"and"}]},"guest-contoso":{type:"user",rows:[{attr:"userType",op:"-eq",val:"Guest",join:"and"},{attr:"companyName",op:"-eq",val:"Contoso",join:"and"}]},"uk-users":{type:"user",rows:[{attr:"country",op:"-eq",val:"United Kingdom",join:"and"}]},"enabled-users":{type:"user",rows:[{attr:"accountEnabled",op:"-eq",val:"true",join:"and"}]},"windows-devices":{type:"device",rows:[{attr:"deviceOSType",op:"-eq",val:"Windows",join:"and"}]},"corp-laptops":{type:"device",rows:[{attr:"displayName",op:"-startsWith",val:"LAP",join:"and"}]}}; const preset=presets[key]; if(!preset) return; currentType=preset.type; typeUserBtn.classList.toggle("active",currentType==="user"); typeDeviceBtn.classList.toggle("active",currentType==="device"); rowsEl.innerHTML=""; preset.rows.forEach(r=>createRow(r)); updateOutput()}
+    typeUserBtn.addEventListener("click",()=>setType("user")); typeDeviceBtn.addEventListener("click",()=>setType("device")); addConditionBtn.addEventListener("click",()=>createRow()); resetBtn.addEventListener("click",()=>setType(currentType));
+    copyBtn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(ruleOutput.textContent); copyBtn.textContent="Copied"; setTimeout(()=>copyBtn.textContent="Copy rule",1400)}catch{alert("Copy failed. Please copy the rule manually.")}});
+    downloadBtn.addEventListener("click",()=>{const blob=new Blob([ruleOutput.textContent],{type:"text/plain;charset=utf-8"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="entra-dynamic-rule.txt"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url)});
+    document.querySelectorAll("[data-preset]").forEach(btn=>btn.addEventListener("click",()=>applyPreset(btn.dataset.preset)));
+    setType("user");
+  </script>
+</body>
+</html>
