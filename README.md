@@ -1,121 +1,62 @@
 # Entra Dynamic Group Rule Builder
 
-A simple web-based tool to help build Microsoft Entra ID dynamic membership rules faster and with less guesswork.
+A lightweight, browser-based tool for composing Microsoft Entra ID dynamic membership rules. I built it to make common identity administration tasks easier to understand and to practise translating membership requirements into rule syntax.
 
-This project is designed for IT admins, support engineers, and Intune / Entra administrators who regularly work with dynamic group queries and want a quicker, cleaner way to generate rule syntax.
+## What it does
 
-## Features
+The current application supports user and device rule modes, condition building, a generated rule expression, a plain-English preview, quick presets, copying the result and downloading it as a text file. It is implemented as a static HTML, CSS and JavaScript application.
 
-- Build Entra ID dynamic user group rules in a simple interface
-- Reduce syntax mistakes when writing membership rules manually
-- Useful for common attributes such as:
-  - Department
-  - Job Title
-  - Company Name
-  - Country
-  - Office Location
-  - Account Enabled
-- Lightweight static HTML tool
-- Can be hosted easily with GitHub Pages
+The tool generates candidate expressions; it does not connect to Microsoft Graph, read tenant data, create groups or validate a rule against a live Entra tenant. Always review the output against Microsoft's current supported properties and operators before using it in an authorised environment.
 
-## Why I Built This
+## Run locally
 
-I work with Azure, Entra ID, and Intune regularly and wanted to create a practical tool that makes everyday admin work easier.
+Clone the repository and open `index.html` in a modern browser:
 
-Writing dynamic membership rules manually can be repetitive and easy to get wrong, especially when dealing with multiple conditions. This tool is a simple way to speed that process up and make it more accessible.
-
-## Live Demo
-
-Add your GitHub Pages link here once published:
-
-[View the live tool](https://localhostjohn.github.io/Entra-Dynamic-Group-Rule-Builder/)
-
-## Screenshots
-
-You can add screenshots here later, for example:
-
-```md
-![Entra Dynamic Group Rule Builder Screenshot](./screenshot.png)
+```bash
+git clone https://github.com/localhostjohn/Entra-Dynamic-Group-Rule-Builder.git
+cd Entra-Dynamic-Group-Rule-Builder
 ```
 
-## Tech Stack
+No build step is required for the current static application. Open the file in your browser or serve the directory with a local development server.
 
-- HTML
-- CSS
-- JavaScript
+## Example learning scenario
 
-## Getting Started
-
-### Run locally
-
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/localhostjohn/Entra-Dynamic-Group-Rule-Builder.git
-   ```
-
-2. Open the project folder:
-   ```bash
-   cd Entra-Dynamic-Group-Rule-Builder
-   ```
-
-3. Open `index.html` in your browser
-
-### Deploy with GitHub Pages
-
-1. Push the project to GitHub
-2. Go to your repository **Settings**
-3. Open **Pages**
-4. Under **Build and deployment**, choose:
-   - **Source:** Deploy from a branch
-   - **Branch:** `main`
-   - **Folder:** `/ (root)`
-5. Save changes
-6. Your site will be published at:
-
-   ```text
-   https://localhostjohn.github.io/Entra-Dynamic-Group-Rule-Builder/
-   ```
-
-## Example Use Cases
-
-This tool can help with scenarios like:
-
-- Creating a dynamic group for all users in a specific department
-- Building a rule for users with a certain job title
-- Grouping users from a specific company name
-- Filtering enabled accounts only
-- Combining multiple rule conditions for more targeted assignments
-
-## Example Rule Output
+A lab administrator wants to create a dynamic group for enabled users in a fictional Finance department. The builder can generate a candidate expression such as:
 
 ```text
-(user.department -contains "Finance") and (user.accountEnabled -eq true)
+(user.department -eq "Finance") and (user.accountEnabled -eq true)
 ```
 
-## Roadmap
+The administrator should then check the expression in the actual Entra rule editor, validate the intended membership and review the impact of any associated group-based assignments before saving. The example uses fictional data and does not represent an employer's configuration.
 
-Possible future improvements:
+## GitHub Pages
 
-- More Entra attributes
-- Advanced rule combinations
-- Copy-to-clipboard button
-- Preset templates for common admin tasks
-- Rule validation helper
-- Dark mode
-- Export / import rule sets
+The application can be hosted as a static GitHub Pages site. The repository contains `index.html` at its root. If Pages is enabled, the expected project URL is:
 
-## Contributing
+[Entra Dynamic Group Rule Builder](https://localhostjohn.github.io/Entra-Dynamic-Group-Rule-Builder/)
 
-Suggestions and improvements are welcome.
+The URL is provided as the expected deployment location, not as a claim that the live deployment has been verified. You can also use the local version without publishing the application.
 
-If you would like to improve the project, feel free to fork the repo and submit a pull request.
+## Infrastructure and identity learning
 
-## License
+This project demonstrates practical interest in identity administration, dynamic membership, rule syntax and creating small tools to reduce repetitive administrative work. It complements hands-on learning with Active Directory, Microsoft Entra ID, Intune and PowerShell.
 
-You can choose a license later, for example MIT.
+Potential future improvements include additional supported attributes, more advanced logical grouping, automated syntax tests and improved rule validation guidance. These are not presented as completed features.
+
+## Security and limitations
+
+- No tenant credentials or API permissions are required for the current static tool.
+- Do not paste real user information or confidential organisational values into public examples or screenshots.
+- Generated rules must be reviewed and validated before being used for security-sensitive or application-assignment groups.
+- This is an independent learning project and is not affiliated with or endorsed by Microsoft.
+
+## References
+
+- [Microsoft Entra dynamic membership rules](https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership)
+- [Microsoft Entra documentation](https://learn.microsoft.com/en-us/entra/)
 
 ## Author
 
-Built by John
+John Weekes — [GitHub](https://github.com/localhostjohn) · [LinkedIn](https://www.linkedin.com/in/weekesjohn/)
 
-GitHub: [localhostjohn](https://github.com/localhostjohn)
+Developed as part of my infrastructure and cloud engineering learning portfolio. No employer infrastructure or internal configuration is included.
